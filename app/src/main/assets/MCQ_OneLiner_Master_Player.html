@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCQ 1–4 वन-लाइनर मास्टर प्लेयर</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+    body { font-family: 'Noto Sans Devanagari', 'Inter', system-ui, -apple-system, sans-serif; }
+    .line-card { touch-action: manipulation; -webkit-touch-callout: none; }
+    .speaking-row {
+      box-shadow: 0 0 0 2px #4f46e5, 0 4px 12px -4px rgba(79,70,229,0.22);
+      background-color: #f5f3ff !important;
+    }
+    .kw-hl {
+      background-color: #ede9fe;
+      color: #4c1d95;
+      text-decoration: underline;
+      text-decoration-color: #7c3aed;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 2px;
+      border-radius: 3px;
+      padding: 0 3px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .kw-hl-btn {
+      position: fixed;
+      z-index: 9999;
+      background: #4c1d95;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(76,29,149,0.35);
+      border: 1px solid #c4b5fd;
+      cursor: pointer;
+      display: none;
+      line-height: 1.2;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-2 sm:px-3 py-1.5">
+    <div class="w-full flex items-center justify-between gap-1.5 min-w-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button id="menuBtn" type="button" class="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold shrink-0">
+          ☰ <span>चैप्टर</span>
+        </button>
+        <h1 class="text-xs sm:text-sm font-bold text-slate-900 truncate">MCQ 1–4 प्लेयर</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="quick2xBtn" type="button" class="px-2 py-1 rounded-md border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold shrink-0">⚡ 1x</button>
+        <button id="headerCollectedBtn" type="button" class="px-2 py-1 rounded-md border border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px] font-bold shrink-0">
+          ✓ (<span id="collectedCountBadge">0</span>)
+        </button>
+        <form id="jumpForm" class="flex items-center gap-1 shrink-0">
+          <input id="jumpInput" type="number" min="1" placeholder="नं." class="w-12 px-1.5 py-0.5 text-xs rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+          <button type="submit" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-semibold">जाएँ</button>
+        </form>
+        <button id="openSettingsBtn" type="button" class="p-1.5 rounded-md border border-slate-300 bg-slate-100 text-slate-800 text-sm leading-none shrink-0">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout -->
+  <div class="flex-1 w-full flex relative pb-24">
+    <div id="drawerBackdrop" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar: Sources + Auto 1-200 Chapters -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[44px] left-0 z-40 lg:z-10 w-72 max-w-[82vw] h-screen lg:h-[calc(100vh-44px-72px)] bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-2.5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-xs font-bold text-slate-700">MCQ शीट्स (1–200 चैप्टर)</h2>
+          <p id="totalProgressText" class="text-[11px] text-indigo-600 font-semibold mt-0.5">0 चिह्नित</p>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="lg:hidden p-1 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div id="sidebarList" class="flex-1 overflow-y-auto p-1.5 space-y-1"></div>
+    </aside>
+
+    <!-- Main Lines View -->
+    <main class="flex-1 min-w-0 p-2 sm:p-3 space-y-2">
+      <section class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="activeSheetBadge" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-bold">MCQ 1.0</span>
+            <span id="activeRangeBadge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">1–200</span>
+            <span id="activeCountBadge" class="text-[11px] text-slate-500 font-semibold">0 लाइन</span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-0.5">लाइन पर डबल-टैप करें → वहीं से आवाज़ शुरू होगी · शब्द सिलेक्ट करें → ✨ हाइलाइट</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="resumeLastBtn" type="button" class="hidden px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-[11px] font-bold text-indigo-700">↩ अंतिम पढ़ा</button>
+          <button id="syncSheetTopBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">🔄 Sheet Sync</button>
+        </div>
+      </section>
+
+      <!-- Compact Line-by-Line List -->
+      <div id="linesContainer" class="space-y-1"></div>
+
+      <!-- Bottom Backup Bar -->
+      <section class="bg-white rounded-xl border border-emerald-200 p-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-700 font-medium">💾 प्रगति + टिक + सभी हाइलाइट सुरक्षित रखें:</span>
+        <div class="flex items-center gap-2">
+          <button id="saveBtn" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">सेव करें</button>
+          <button id="exportBackupBtn" type="button" class="px-3 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold">⬇️ बैकअप डाउनलोड</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sticky Bottom Audio Player -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg px-2.5 py-1.5">
+    <div class="w-full flex items-center justify-between gap-2 min-w-0">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5">
+          <span id="playerStatus" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">तैयार</span>
+          <span id="playerCounter" class="text-[11px] text-slate-500 font-bold shrink-0">0 / 0</span>
+        </div>
+        <p id="playerPreview" class="text-xs font-medium text-slate-800 truncate">किसी भी लाइन पर डबल-टैप करें या प्ले दबाएँ</p>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="footer2xBtn" type="button" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-slate-100 text-slate-800 text-xs font-bold">2x</button>
+        <button id="prevBtn" type="button" class="p-1.5 rounded-lg border border-slate-200 text-xs">⏮</button>
+        <button id="playPauseBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs shadow-sm">▶ प्ले</button>
+        <button id="stopBtn" type="button" class="p-1.5 rounded-lg border border-slate-200 text-xs">⏹</button>
+        <button id="nextBtn" type="button" class="p-1.5 rounded-lg border border-slate-200 text-xs">⏭</button>
+        <button id="prevChapBtn" type="button" title="पिछला चैप्टर" class="hidden sm:inline-block px-2 py-1.5 rounded-lg bg-slate-100 text-xs font-bold">←</button>
+        <button id="nextChapBtn" type="button" title="अगला चैप्टर" class="hidden sm:inline-block px-2 py-1.5 rounded-lg bg-slate-100 text-xs font-bold">→</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="text-base font-bold text-slate-900">⚙️ सेटिंग्स एवं शीट डेटा</h3>
+        <button id="closeSettingsBtn" type="button" class="px-2 py-1 rounded-lg hover:bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <!-- Import CSV / Paste for any Sheet -->
+      <div class="space-y-2 bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs">
+        <div class="font-bold text-indigo-950">📥 Google Sheet डेटा लाएँ (CSV अपलोड या पेस्ट)</div>
+        <select id="importTargetSheet" class="w-full px-2 py-1.5 rounded-lg border border-indigo-300 bg-white font-bold text-indigo-900">
+          <option value="MCQ 1.0">MCQ 1.0</option>
+          <option value="MCQ 2.0">MCQ 2.0</option>
+          <option value="MCQ 3.0">MCQ 3.0</option>
+          <option value="MCQ 4.0">MCQ 4.0</option>
+        </select>
+        <div class="flex flex-wrap gap-2">
+          <label class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold cursor-pointer">
+            📂 CSV / TXT फ़ाइल अपलोड
+            <input id="csvUploadInput" type="file" accept=".csv,.txt" class="hidden" />
+          </label>
+          <button id="syncCurrentBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">🔄 लाइव Sheet Sync</button>
+        </div>
+        <textarea id="pasteLinesInput" rows="3" placeholder="या सीधे Google Sheet से कॉपी करके यहाँ पेस्ट करें..." class="w-full p-2 rounded-lg border border-indigo-200 bg-white text-xs"></textarea>
+        <button id="savePastedBtn" type="button" class="px-3 py-1 rounded-lg bg-slate-800 text-white font-bold">पेस्ट डेटा सेव करें</button>
+        <p class="text-[10px] text-slate-600">नोट: हर 200 लाइनों का अपने-आप एक नया चैप्टर (1–200, 201–400...) बन जाएगा।</p>
+      </div>
+
+      <!-- Repeat & Auto-Next -->
+      <div class="space-y-2 border-t border-slate-100 pt-3 text-xs">
+        <div class="font-bold text-slate-600">दोहराव (Repeat) एवं फ्लो</div>
+        <div class="flex items-center justify-between p-2 rounded-lg border border-slate-200">
+          <span class="font-bold">हर लाइन कितनी बार बोले:</span>
+          <div class="inline-flex bg-slate-100 p-0.5 rounded-lg">
+            <button type="button" data-rep="1" class="rep-btn px-2.5 py-1 rounded text-xs font-bold">1x</button>
+            <button type="button" data-rep="2" class="rep-btn px-2.5 py-1 rounded text-xs font-bold">2x</button>
+            <button type="button" data-rep="3" class="rep-btn px-2.5 py-1 rounded text-xs font-bold">3x</button>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer">
+          <input id="autoNextChk" type="checkbox" checked class="rounded text-indigo-600" />
+          <span>एक लाइन के बाद अगली अपने-आप चले</span>
+        </label>
+        <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer">
+          <input id="autoScrollChk" type="checkbox" checked class="rounded text-indigo-600" />
+          <span>ऑटो-स्क्रॉल चालू रखें</span>
+        </label>
+      </div>
+
+      <!-- Voice, Speed, Pitch -->
+      <div class="space-y-2 border-t border-slate-100 pt-3 text-xs">
+        <div class="font-bold text-slate-600">आवाज़, गति और पिच</div>
+        <select id="voiceSelect" class="w-full truncate px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50"></select>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold">गति:</span>
+            <input id="speedRange" type="range" min="0.5" max="2.5" step="0.05" value="1.0" class="flex-1 accent-indigo-600" />
+            <span id="speedVal" class="font-bold text-indigo-700">1.0x</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold">पिच:</span>
+            <input id="pitchRange" type="range" min="0.5" max="1.5" step="0.05" value="1.0" class="flex-1 accent-indigo-600" />
+            <span id="pitchVal" class="font-bold text-indigo-700">1.0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backup Restore -->
+      <div class="space-y-2 border-t border-slate-100 pt-3 text-xs">
+        <div class="font-bold text-slate-600">💾 बैकअप (प्रगति + टिक + हाइलाइट)</div>
+        <div class="flex flex-wrap gap-2">
+          <label class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">
+            📤 बैकअप अपलोड करें
+            <input id="uploadBackupInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="modalExportBackupBtn" type="button" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 font-bold">⬇️ बैकअप डाउनलोड करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-14 right-3 z-50 hidden bg-slate-900 text-white text-xs font-medium px-3 py-2 rounded-xl shadow-lg"></div>
+
+  <script>
+    const SHEET_META = [{"id": "MCQ 1.0", "sheetUrl": "https://docs.google.com/spreadsheets/d/1naoIJVxYDnVAHz6B1TFQaNXLFMgqzbO16Keu3Ou91z4/export?format=csv", "label": "MCQ 1.0"}, {"id": "MCQ 2.0", "sheetUrl": "https://docs.google.com/spreadsheets/d/1Vb8z2VldQxD-KLcoSW9WvV9j0FKGAYUZmIBVVKM_uxU/export?format=csv", "label": "MCQ 2.0"}, {"id": "MCQ 3.0", "sheetUrl": "https://docs.google.com/spreadsheets/d/15fV7KKubR3KDnIFHhYU4Fr552DDzSl5kEJn1-Ey8ZpM/export?format=csv", "label": "MCQ 3.0"}, {"id": "MCQ 4.0", "sheetUrl": "https://docs.google.com/spreadsheets/d/1XJDPOt8FzkNPksror6oD30ODUe8NbtCn9f6UQFJCi3Q/export?format=csv", "label": "MCQ 4.0"}];
+    const DEFAULT_SHEETS = {"MCQ 1.0": ["allay . -- shant karna karna ⬇️", "cover on❎ . -- cover up✅", "fist time kho kho . -- 1936", "nye bharat ka sapna  . -- 2023 . -- meta or mahila mantralay", "wasa or tel se badbu nhi aata hai . --", "simant worker . -- 183 se kam kam", "jyda priwartan . -- middle object", "Prashant plate . -- 103M km²", "shila.padi.ka.ram . -- elango adigal", "shitlaai . -- pattu pattu", "odishi nritya sansthan . -- karnatak", "at her wit's end . -- aage kya karna hai nhi pta", "privilege . -- PRI VIL EGE", "millennium . -- mill enn i u m", "mischievous . -- mis c h i e vous", "taut . -- tight", "five-finger discount . -- steal from shop", "received . -- rece i v e d", "thomas cup . -- 2 sal me ek bar  . -- badminton", "3 sal . -- world masters/transplant game", "Telangana  . -- widhansabha  . -- 1 seat me manonayan", "sruthi bandopadhyay . -- manipuri", "jhika dasen . -- jharkhand (santhal)", "nag panchami . -- sawan mas,sukl paksh", "akabr ka rajyaabhishek . -- punjab,kalanour", "1st.asia.kabbaddi . -- 1980", "FIH. sumbhkar . -- ouli", "hariyala . -- utrakhand", "stri purush tulna . -- tarabai sinde", "the Indian struggle . -- Subhash.bosh", "chief justice niyukti . -- 124(2)", "olympic samiti . -- 1894", "raavi nadi . -- fully in pakistan", "sabse jyada salt . -- Lake vain", "mohiniattam . -- lasaya saili", "sanwidhan ka ganrajya . -- franse", "rashtiye khel wishwwidyalay . -- manipur", "rastiye kathak nritya sansthan . -- 1964", "MG music award . -- by nagaland", "PM Swathawsanrachna mission . -- 2021"], "MCQ 2.0": ["बिजोलिया शिलालेख में निम्नलिखित में से किस राजवंश की वंशावली पाई गई , -- चाहमान वंश", "कर्नाटक शास्त्रीय संगीत में राग की सबसे सरल रचना गीतम (जिसे गीतम भी लिखा जाता है) है--", "संविधान (50वाँ ) अधिनियम, 1984 ने भारतीय संविधान के अनुच्छेद 33 में संशोधन किया--", "भारत की जनगणना 2011 के अनुसार, राज्यों के किस समूह में सबसे कम शहरी आबादी है -- बिहार की जनसंख्या का 11.3 प्रतिशत लोग गांव में रहते थे", "भारत की कुल मिट्टी में से जलोढ़ का प्रतिशत 40 से 45% है, लाल मिट्टी का प्रतिशत 18.5% है, काली और रेगुर मृदा का प्रतिशत 15 से 16.6% है और वन मिट्टी का प्रतिशत 8.6% है", "उदय शंकर एक भारतीय नर्तक और कोरियोग्राफर थे, जिन्हें नृत्य की एक फ्यूजन शैली बनाने के लिए जाना जाता था", "Smita Nagdev is a famous Indian santoor player and composer, Shovana Narayan is a prominent Indian Kathak dancer , Ravi Shankar was a world-renowned Indian sitar player and composer-", "कबड्डी में, सुपर टैकल तब होता है जब मैदान पर तीन या उससे कम डिफेंडर होने पर बचाव करने वाली टीम द्वारा रेडर को पकड़ लिया जाता है", "सर्वोच्च न्यायालय ने किस निर्णय में अनुच्छेद 21 के दायरे को बढ़ाया और कहा कि 'शिक्षा का अधिकार सीधे जीवन के अधिकार से निकलता है , --मोहिनी जैन बनाम कर्नाटक राज्य", "माइक्रोसॉफ्ट पावरपॉइंट में, आप कीबोर्ड शॉर्टकट Ctrl + M का उपयोग करके जल्दी से एक नई स्लाइड सम्मिलित कर सकते हैं--", "भारत में नागरिकता के अधिकार को विनियमित करने की शक्ति किसके पास है--, 4 संसद", "लंगवीर नृत्य उत्तराखंड राज्य का एक लोक नृत्य है--", "भटियाली लोक संगीत, जो ज़्यादातर मछुआरों द्वारा गाया जाता है, पश्चिम बंगाल राज्य से जुड़ा हुआ है--", "साकेवा सिक्किम के किरात खंबू राय समुदाय द्वारा मनाया जाने वाला एक धार्मिक त्यौहार है--", "भारत की जनसंख्या की वृद्धि दर 1981 से घट रही है--", "राष्ट्रीय पर्वतारोहण और साहसिक खेल संस्थान (NIMAS) भारत के अरुणाचल प्रदेश के दिरांग में स्थित है--", "भारत का प्रायद्वीपीय पठार कभी प्राचीन महाद्वीप गोंडवाना का हिस्सा था--", "स्वर्ण जयंती ग्राम स्वरोजगार योजना (एसजीएसवाई) भारत सरकार द्वारा 1999 में शुरु की गई थी--"], "MCQ 3.0": ["महानदी और गोदावरी जैसी प्रमुख नदियों ने पूर्वी घाट को काटकर उसने अंतराल बना दिया है ✓✓", "भारत का वित्त आयोग एक अर्ध न्यायिक संस्था थी", "गंगा के मैदान के ऊपर 20 डिग्री नॉर्थ से लेकर 25 डिग्री नार्थ अक्षांश पर अंतर उष्णकटिबंधीय अभिसरण क्षेत्र किस महीने में बनता है-- जुलाई के महीने में", "राष्ट्रीय स्वच्छ वायु कार्यक्रम के तहत प्रदूषण को 40% तक काम करना है 2026 में जिसमें 20 बैश ईयर 2017 है", "मल्टी लेन फ्री फ्लो कहां पर बन रहा है तो NH 48 पर", "बैडमिंटन के शटर कोक में 16 पंख लगे होने चाहिए", "NavIC  --  किसने बनाया है  --  IRNSS ने, जो कि इंडियन कंपनी है  --  जो कि Navigation सिस्टम है", "सुंदर बाल चंद्र एक भारतीय वीणा वादक और फिल्म निर्माता थे", "भारत के तीन राज्य जहां सबसे कम आबादी थी सिक्किम मिजोरम अरुणाचल प्रदेश", "काविनी लोक संगीत - छत्तीसगढ़", "फाग - फागुन में - छत्तीसगढ़", "राजपूत समाधियों और स्मारकों में किस वास्तुकला तत्व का उपयोग किया जाता है? - छतरी (Chhatri)", "अप्रैल 2025 में, राष्ट्रीय सुरक्षा सलाहकार बोर्ड (NSAB) के प्रमुख के रूप में किसे नियुक्त किया गया है?--आलोक जोशी", "वेद समाज - 1864 -केशव चंद्र सेन और के. श्रीधरलू नायडू", "प्रार्थना समाज - 1867 -डॉ. आत्माराम पांडुरंग", "भारत का पहला विमुद्रीकरण कब हुआ था - 1946 में", "1928 में 'भारतीय स्वतंत्रता लीग' के अध्यक्ष कौन थे? - श्रीनिवास अयंगर", "हमें रात्रि में दिखाई देने वाला आकाश का सबसे चमकीला तारा कौन-सा है? - सीरियस (Sirius)"], "MCQ 4.0": ["भारत ने 26 जनवरी 2026 को 'वंदे मातरम' विषय के तहत अपना 77वां गणतंत्र दिवस मनाया, जो राष्ट्रगान के 150 वर्ष पूरे होने का प्रतीक है।", "एक चालक से प्रवाहित विद्युत धारा उसके सिरों पर विभवांतर के सीधे आनुपातिक होती है, बशर्ते तापमान (और अन्य भौतिक स्थितियाँ) स्थिर रहें।", "केंद्रीय बजट 2026-27 में एक नए राष्ट्रीय डिज़ाइन संस्थान (NID) की घोषणा की गई; सबसे पहला NID 1961 में किस शहर में स्थापित किया गया था? — अहमदाबाद।", "प्रोजेक्ट सीबर्ड' नौसैनिक अड्डा अवसंरचना विस्तार परियोजना किस स्थान पर स्थित है? —  कारवार बंदरगाह कर्नाटक राज्य में स्थित है।", "न्यूलेऊ लोक संस्कृति किस भारतीय राज्य से संबंधित है? — नागालैंड।", "हेनरी मोसले (1913) द्वारा दिया गया आधुनिक आवर्त नियम बताता है कि तत्वों के गुणधर्म उनके परमाणु क्रमांकों के आवर्ती फलन होते हैं, न कि परमाणु द्रव्यमानों के।", "जनगणना 2011 के अनुसार किस राज्य की प्रजनन दर सबसे कम थी? — सिक्किम।", "हालिया घोषणा के अनुसार विश्व ओजोन दिवस 2026 का आधिकारिक विषय क्या है? — Global Action for a Cooler Planet।", "निम्नलिखित में से कौन-सी एकपरमाणुक गैस है? — जेनॉन (Xenon)", "सचिन तेंदुलकर एक दिवसीय अंतर्राष्ट्रीय (ODI) में दोहरा शतक बनाने वाले अंतर्राष्ट्रीय क्रिकेट इतिहास के पहले खिलाड़ी थे।", "निम्नलिखित में से कौन-सी पर्वत शृंखला प्रमुख प्रायद्वीपीय नदियों के बीच जल विभाजक का कार्य करती है? —  पश्चिमी घाट.", "promulgate —  किसी विचार को व्यापक रूप से फैलाना"]};
+
+    const CHUNK_SIZE = 200;
+    const STATE_KEY = 'mcq_sheet_player_state_v1';
+    const DATA_KEY = 'mcq_sheet_player_data_v1';
+    const HL_KEY = 'mcq_sheet_player_hl_v1';
+
+    let sheetsData = {};
+    let savedState = {
+      activeSheet: 'MCQ 1.0',
+      activeChap: 0,
+      ticked: {},
+      lastRead: null,
+      repeat: 1,
+      speed: 1.0,
+      pitch: 1.0,
+      is2x: false,
+      autoNext: true,
+      autoScroll: true,
+      voiceName: ''
+    };
+    let hlMap = {};
+
+    try {
+      const d = JSON.parse(localStorage.getItem(DATA_KEY) || 'null');
+      sheetsData = (d && typeof d === 'object') ? d : structuredClone(DEFAULT_SHEETS);
+    } catch { sheetsData = structuredClone(DEFAULT_SHEETS); }
+
+    try {
+      const s = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+      if (s && typeof s === 'object') savedState = Object.assign(savedState, s);
+    } catch {}
+
+    try {
+      hlMap = JSON.parse(localStorage.getItem(HL_KEY) || '{}');
+    } catch { hlMap = {}; }
+
+    const persistState = () => localStorage.setItem(STATE_KEY, JSON.stringify(savedState));
+    const persistData = () => localStorage.setItem(DATA_KEY, JSON.stringify(sheetsData));
+    const persistHl = () => localStorage.setItem(HL_KEY, JSON.stringify(hlMap));
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function parseLines(rawText) {
+      return String(rawText || '')
+        .split(/\r?\n/)
+        .map(l => l.replace(/^"|"$/g, '').replace(/""/g, '"').trim())
+        .filter(Boolean);
+    }
+
+    function getChaptersForSheet(sheetId) {
+      const lines = sheetsData[sheetId] || [];
+      const count = Math.max(1, Math.ceil(lines.length / CHUNK_SIZE));
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        const start = i * CHUNK_SIZE;
+        const end = Math.min(lines.length, start + CHUNK_SIZE);
+        arr.push({ idx: i, start, end, label: `${start + 1}–${Math.max(start + 1, end)}` });
+      }
+      return arr;
+    }
+
+    // Sidebar
+    function renderSidebar() {
+      const list = document.getElementById('sidebarList');
+      list.innerHTML = '';
+      let totalTicked = Object.keys(savedState.ticked).filter(k => savedState.ticked[k]).length;
+      document.getElementById('totalProgressText').textContent = `${totalTicked} चिह्नित`;
+      document.getElementById('collectedCountBadge').textContent = totalTicked;
+
+      SHEET_META.forEach(meta => {
+        const lines = sheetsData[meta.id] || [];
+        const chaps = getChaptersForSheet(meta.id);
+        const wrap = document.createElement('div');
+        wrap.className = 'border border-slate-200 rounded-lg overflow-hidden';
+
+        const hdr = document.createElement('div');
+        hdr.className = 'px-2.5 py-1.5 bg-slate-100 text-xs font-bold text-slate-800 flex items-center justify-between';
+        hdr.innerHTML = `<span>${meta.label}</span><span class="text-[10px] text-slate-500">${lines.length}</span>`;
+        wrap.appendChild(hdr);
+
+        const sub = document.createElement('div');
+        sub.className = 'p-1 space-y-0.5 bg-white';
+        chaps.forEach(ch => {
+          const active = (savedState.activeSheet === meta.id && savedState.activeChap === ch.idx);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `w-full text-left px-2 py-1 rounded text-[11px] font-semibold flex items-center justify-between ${active ? 'bg-indigo-600 text-white' : 'hover:bg-slate-100 text-slate-700'}`;
+          b.innerHTML = `<span>चैप्टर ${ch.idx + 1} (${ch.label})</span>`;
+          b.onclick = () => {
+            savedState.activeSheet = meta.id;
+            savedState.activeChap = ch.idx;
+            showCollectedOnly = false;
+            persistState();
+            renderSidebar();
+            renderLines();
+            closeDrawer();
+          };
+          sub.appendChild(b);
+        });
+        wrap.appendChild(sub);
+        list.appendChild(wrap);
+      });
+    }
+
+    // Drawer
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const closeDrawer = () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); };
+    document.getElementById('menuBtn').onclick = () => { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); };
+    document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+    backdrop.onclick = closeDrawer;
+
+    // Render lines
+    let currentViewLines = [];
+    let showCollectedOnly = false;
+
+    function renderLines() {
+      const cont = document.getElementById('linesContainer');
+      cont.innerHTML = '';
+
+      if (showCollectedOnly) {
+        currentViewLines = [];
+        Object.keys(savedState.ticked).forEach(k => {
+          if (!savedState.ticked[k]) return;
+          const [sId, idxStr] = k.split('::');
+          const idx = parseInt(idxStr, 10);
+          const text = (sheetsData[sId] || [])[idx];
+          if (text) currentViewLines.push({ key: k, sheetId: sId, absIdx: idx, text });
+        });
+        document.getElementById('activeSheetBadge').textContent = '✓ चिह्नित';
+        document.getElementById('activeRangeBadge').textContent = `${currentViewLines.length} प्रश्न`;
+        document.getElementById('activeCountBadge').textContent = '';
+      } else {
+        const sId = savedState.activeSheet;
+        const chaps = getChaptersForSheet(sId);
+        const ch = chaps[savedState.activeChap] || chaps[0];
+        savedState.activeChap = ch.idx;
+        const allLines = sheetsData[sId] || [];
+        currentViewLines = allLines.slice(ch.start, ch.end).map((text, i) => {
+          const absIdx = ch.start + i;
+          return { key: `${sId}::${absIdx}`, sheetId: sId, absIdx, text };
+        });
+        document.getElementById('activeSheetBadge').textContent = sId;
+        document.getElementById('activeRangeBadge').textContent = ch.label;
+        document.getElementById('activeCountBadge').textContent = `${currentViewLines.length} लाइन`;
+      }
+
+      const frag = document.createDocumentFragment();
+      currentViewLines.forEach((item, viewIdx) => {
+        const row = document.createElement('div');
+        row.className = 'line-card bg-white rounded-lg border border-slate-200 px-2 py-1.5 flex items-start gap-1.5';
+        row.dataset.key = item.key;
+        row.dataset.vidx = viewIdx;
+
+        const isTicked = !!savedState.ticked[item.key];
+        const tickBtn = document.createElement('button');
+        tickBtn.type = 'button';
+        tickBtn.className = `shrink-0 w-5 h-5 mt-0.5 rounded border text-[10px] font-bold flex items-center justify-center ${isTicked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 text-slate-400 hover:border-emerald-500'}`;
+        tickBtn.textContent = '✓';
+        tickBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (savedState.ticked[item.key]) delete savedState.ticked[item.key];
+          else savedState.ticked[item.key] = true;
+          persistState();
+          tickBtn.className = `shrink-0 w-5 h-5 mt-0.5 rounded border text-[10px] font-bold flex items-center justify-center ${savedState.ticked[item.key] ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 text-slate-400 hover:border-emerald-500'}`;
+          renderSidebar();
+        };
+
+        const num = document.createElement('span');
+        num.className = 'shrink-0 text-[11px] font-bold text-indigo-700 mt-0.5 min-w-[24px]';
+        num.textContent = `${item.absIdx + 1}.`;
+
+        const txt = document.createElement('div');
+        txt.className = 'line-text flex-1 text-xs sm:text-sm leading-snug text-slate-800 break-words';
+        txt.textContent = item.text;
+
+        row.appendChild(tickBtn);
+        row.appendChild(num);
+        row.appendChild(txt);
+
+        // Apply exact saved highlights for this line
+        const list = hlMap[item.key] || [];
+        if (list.length) {
+          const sorted = [...list].sort((a, b) => b.start - a.start);
+          sorted.forEach(h => wrapExactInEl(txt, h));
+        }
+
+        // Double-tap to start TTS from this line
+        let lastTap = 0;
+        row.addEventListener('dblclick', () => startPlayAt(viewIdx));
+        row.addEventListener('touchend', (e) => {
+          if (e.target.closest('button, .kw-hl')) return;
+          const now = Date.now();
+          if (now - lastTap < 320 && now - lastTap > 40) {
+            const sel = window.getSelection();
+            if (!sel || sel.isCollapsed) startPlayAt(viewIdx);
+          }
+          lastTap = now;
+        });
+
+        frag.appendChild(row);
+      });
+      cont.appendChild(frag);
+      updateLastReadUI();
+    }
+
+    // Exact Single-Occurrence Highlight + Underline
+    const hlBtn = document.createElement('button');
+    hlBtn.type = 'button';
+    hlBtn.className = 'kw-hl-btn';
+    hlBtn.textContent = '✨ हाइलाइट';
+    document.body.appendChild(hlBtn);
+
+    function wrapExactInEl(el, h) {
+      if (!el || typeof h.start !== 'number' || typeof h.end !== 'number') return;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      let pos = 0, node;
+      while ((node = walker.nextNode())) {
+        const len = node.nodeValue.length;
+        if (pos + len > h.start && pos < h.end) {
+          if (node.parentElement?.classList.contains('kw-hl')) { pos += len; continue; }
+          const rs = Math.max(0, h.start - pos);
+          const re = Math.min(len, h.end - pos);
+          const s = node.nodeValue;
+          const f = document.createDocumentFragment();
+          if (rs > 0) f.appendChild(document.createTextNode(s.slice(0, rs)));
+          const sp = document.createElement('span');
+          sp.className = 'kw-hl';
+          sp.dataset.s = h.start;
+          sp.dataset.e = h.end;
+          sp.textContent = s.slice(rs, re);
+          f.appendChild(sp);
+          if (re < len) f.appendChild(document.createTextNode(s.slice(re)));
+          node.replaceWith(f);
+          break;
+        }
+        pos += len;
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const hl = e.target.closest('.kw-hl');
+      if (!hl) return;
+      e.stopPropagation();
+      const row = hl.closest('.line-card');
+      const key = row?.dataset.key;
+      const s = parseInt(hl.dataset.s, 10), en = parseInt(hl.dataset.e, 10);
+      if (key && hlMap[key]) {
+        hlMap[key] = hlMap[key].filter(x => !(x.start === s && x.end === en));
+        if (!hlMap[key].length) delete hlMap[key];
+        persistHl();
+      }
+      hl.replaceWith(document.createTextNode(hl.textContent));
+      row?.normalize();
+    }, true);
+
+    let pendingSel = null;
+    document.addEventListener('selectionchange', () => {
+      clearTimeout(window.__hlT);
+      window.__hlT = setTimeout(() => {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) { hlBtn.style.display = 'none'; pendingSel = null; return; }
+        const text = sel.toString().trim();
+        if (!text || text.length > 80) { hlBtn.style.display = 'none'; pendingSel = null; return; }
+        const range = sel.getRangeAt(0);
+        const anchor = range.startContainer.nodeType === 3 ? range.startContainer.parentElement : range.startContainer;
+        const txtEl = anchor?.closest('.line-text');
+        const row = anchor?.closest('.line-card');
+        if (!txtEl || !row || anchor?.closest('.kw-hl')) { hlBtn.style.display = 'none'; pendingSel = null; return; }
+        const pre = range.cloneRange();
+        pre.selectNodeContents(txtEl);
+        pre.setEnd(range.startContainer, range.startOffset);
+        const start = pre.toString().length;
+        pendingSel = { key: row.dataset.key, txtEl, start, end: start + range.toString().length };
+        const r = range.getBoundingClientRect();
+        hlBtn.style.display = 'block';
+        hlBtn.style.top = Math.max(52, r.top - 34) + 'px';
+        hlBtn.style.left = Math.min(window.innerWidth - 100, Math.max(8, r.left)) + 'px';
+      }, 90);
+    });
+
+    hlBtn.onclick = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (!pendingSel) return;
+      const { key, txtEl, start, end } = pendingSel;
+      if (!hlMap[key]) hlMap[key] = [];
+      if (!hlMap[key].some(x => x.start === start && x.end === end)) {
+        hlMap[key].push({ start, end });
+        persistHl();
+      }
+      wrapExactInEl(txtEl, { start, end });
+      window.getSelection()?.removeAllRanges();
+      hlBtn.style.display = 'none';
+      pendingSel = null;
+    };
+
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('.line-card')) e.preventDefault();
+    });
+
+    // Zero-Lag TTS Engine (Instant cancel + chunk queue)
+    let curIdx = -1, curRepDone = 0, genId = 0, isPlaying = false, isPaused = false;
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const statusEl = document.getElementById('playerStatus');
+    const counterEl = document.getElementById('playerCounter');
+    const previewEl = document.getElementById('playerPreview');
+
+    function updateVoices() {
+      const sel = document.getElementById('voiceSelect');
+      const voices = speechSynthesis.getVoices() || [];
+      sel.innerHTML = '';
+      const hi = voices.filter(v => /hi/i.test(v.lang));
+      const list = hi.length ? hi : voices;
+      list.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.name === savedState.voiceName) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+    speechSynthesis.onvoiceschanged = updateVoices;
+    updateVoices();
+
+    function highlightSpeakingRow(idx) {
+      document.querySelectorAll('.speaking-row').forEach(el => el.classList.remove('speaking-row'));
+      const row = document.querySelector(`.line-card[data-vidx="${idx}"]`);
+      if (row) {
+        row.classList.add('speaking-row');
+        if (savedState.autoScroll) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function updateLastReadUI() {
+      const btn = document.getElementById('resumeLastBtn');
+      btn.classList.toggle('hidden', !savedState.lastRead);
+    }
+
+    function speakCurrent(myGen) {
+      if (myGen !== genId || !isPlaying || isPaused) return;
+      if (curIdx < 0 || curIdx >= currentViewLines.length) {
+        stopPlay();
+        return;
+      }
+      const item = currentViewLines[curIdx];
+      savedState.lastRead = { sheetId: item.sheetId, chapIdx: savedState.activeChap, absIdx: item.absIdx };
+      persistState();
+      updateLastReadUI();
+
+      highlightSpeakingRow(curIdx);
+      counterEl.textContent = `${curIdx + 1} / ${currentViewLines.length}`;
+      previewEl.textContent = item.text;
+      statusEl.textContent = 'चल रहा है';
+      playPauseBtn.textContent = '⏸ पॉज़';
+
+      const u = new SpeechSynthesisUtterance(item.text);
+      u.lang = 'hi-IN';
+      const v = (speechSynthesis.getVoices() || []).find(x => x.name === savedState.voiceName);
+      if (v) u.voice = v;
+      u.rate = savedState.is2x ? 2.0 : savedState.speed;
+      u.pitch = savedState.pitch;
+
+      u.onend = u.onerror = () => {
+        if (myGen !== genId || !isPlaying || isPaused) return;
+        curRepDone++;
+        if (curRepDone < savedState.repeat) {
+          speakCurrent(myGen);
+        } else {
+          curRepDone = 0;
+          if (savedState.autoNext && curIdx + 1 < currentViewLines.length) {
+            curIdx++;
+            speakCurrent(myGen);
+          } else {
+            stopPlay();
+          }
+        }
+      };
+      speechSynthesis.speak(u);
+    }
+
+    function startPlayAt(idx) {
+      if (!currentViewLines.length) return;
+      curIdx = Math.max(0, Math.min(currentViewLines.length - 1, idx));
+      curRepDone = 0;
+      genId++;
+      isPlaying = true;
+      isPaused = false;
+      speechSynthesis.cancel();
+      speakCurrent(genId);
+    }
+
+    function pausePlay() {
+      genId++;
+      isPaused = true;
+      speechSynthesis.cancel();
+      statusEl.textContent = 'पॉज़';
+      playPauseBtn.textContent = '▶ प्ले';
+    }
+
+    function stopPlay() {
+      genId++;
+      isPlaying = false;
+      isPaused = false;
+      speechSynthesis.cancel();
+      statusEl.textContent = 'तैयार';
+      playPauseBtn.textContent = '▶ प्ले';
+      document.querySelectorAll('.speaking-row').forEach(el => el.classList.remove('speaking-row'));
+    }
+
+    playPauseBtn.onclick = () => {
+      if (isPlaying && !isPaused) pausePlay();
+      else if (isPlaying && isPaused) { isPaused = false; genId++; speechSynthesis.cancel(); speakCurrent(genId); }
+      else startPlayAt(curIdx >= 0 ? curIdx : 0);
+    };
+    document.getElementById('stopBtn').onclick = stopPlay;
+    document.getElementById('prevBtn').onclick = () => startPlayAt(Math.max(0, (curIdx >= 0 ? curIdx : 0) - 1));
+    document.getElementById('nextBtn').onclick = () => startPlayAt(Math.min(currentViewLines.length - 1, (curIdx >= 0 ? curIdx : 0) + 1));
+
+    // 2x Toggle
+    function sync2xUI() {
+      document.getElementById('quick2xBtn').textContent = savedState.is2x ? '⚡ 2x चालू' : `⚡ ${savedState.speed.toFixed(1)}x`;
+      document.getElementById('footer2xBtn').classList.toggle('bg-indigo-600', savedState.is2x);
+      document.getElementById('footer2xBtn').classList.toggle('text-white', savedState.is2x);
+    }
+    const toggle2x = () => {
+      savedState.is2x = !savedState.is2x;
+      persistState();
+      sync2xUI();
+      if (isPlaying && !isPaused) { genId++; speechSynthesis.cancel(); speakCurrent(genId); }
+    };
+    document.getElementById('quick2xBtn').onclick = toggle2x;
+    document.getElementById('footer2xBtn').onclick = toggle2x;
+
+    // Chapter nav
+    document.getElementById('prevChapBtn').onclick = () => {
+      if (savedState.activeChap > 0) { savedState.activeChap--; persistState(); renderSidebar(); renderLines(); }
+    };
+    document.getElementById('nextChapBtn').onclick = () => {
+      const chaps = getChaptersForSheet(savedState.activeSheet);
+      if (savedState.activeChap + 1 < chaps.length) { savedState.activeChap++; persistState(); renderSidebar(); renderLines(); }
+    };
+
+    // Collected view
+    document.getElementById('headerCollectedBtn').onclick = () => {
+      showCollectedOnly = !showCollectedOnly;
+      renderLines();
+    };
+
+    // Jump
+    document.getElementById('jumpForm').onsubmit = (e) => {
+      e.preventDefault();
+      const num = parseInt(document.getElementById('jumpInput').value, 10);
+      if (!num || num < 1) return;
+      const absIdx = num - 1;
+      const chIdx = Math.floor(absIdx / CHUNK_SIZE);
+      savedState.activeChap = chIdx;
+      showCollectedOnly = false;
+      persistState();
+      renderSidebar();
+      renderLines();
+      const vIdx = absIdx - chIdx * CHUNK_SIZE;
+      const row = document.querySelector(`.line-card[data-vidx="${vIdx}"]`);
+      if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    // Resume last read
+    document.getElementById('resumeLastBtn').onclick = () => {
+      if (!savedState.lastRead) return;
+      savedState.activeSheet = savedState.lastRead.sheetId;
+      savedState.activeChap = savedState.lastRead.chapIdx;
+      showCollectedOnly = false;
+      renderSidebar();
+      renderLines();
+      const vIdx = savedState.lastRead.absIdx - savedState.lastRead.chapIdx * CHUNK_SIZE;
+      startPlayAt(vIdx);
+    };
+
+    // Settings Modal
+    const settingsModal = document.getElementById('settingsModal');
+    document.getElementById('openSettingsBtn').onclick = () => {
+      document.getElementById('importTargetSheet').value = savedState.activeSheet;
+      settingsModal.classList.remove('hidden'); settingsModal.classList.add('flex');
+    };
+    document.getElementById('closeSettingsBtn').onclick = () => {
+      settingsModal.classList.add('hidden'); settingsModal.classList.remove('flex');
+    };
+
+    // Repeat buttons
+    function syncRepUI() {
+      document.querySelectorAll('.rep-btn').forEach(b => {
+        const on = parseInt(b.dataset.rep, 10) === savedState.repeat;
+        b.className = `rep-btn px-2.5 py-1 rounded text-xs font-bold ${on ? 'bg-indigo-600 text-white' : 'text-slate-700'}`;
+      });
+    }
+    document.querySelectorAll('.rep-btn').forEach(b => {
+      b.onclick = () => { savedState.repeat = parseInt(b.dataset.rep, 10); persistState(); syncRepUI(); };
+    });
+
+    document.getElementById('autoNextChk').checked = savedState.autoNext;
+    document.getElementById('autoNextChk').onchange = (e) => { savedState.autoNext = e.target.checked; persistState(); };
+    document.getElementById('autoScrollChk').checked = savedState.autoScroll;
+    document.getElementById('autoScrollChk').onchange = (e) => { savedState.autoScroll = e.target.checked; persistState(); };
+
+    document.getElementById('voiceSelect').onchange = (e) => { savedState.voiceName = e.target.value; persistState(); };
+    document.getElementById('speedRange').value = savedState.speed;
+    document.getElementById('speedVal').textContent = savedState.speed.toFixed(2) + 'x';
+    document.getElementById('speedRange').oninput = (e) => {
+      savedState.speed = parseFloat(e.target.value);
+      document.getElementById('speedVal').textContent = savedState.speed.toFixed(2) + 'x';
+      persistState(); sync2xUI();
+    };
+    document.getElementById('pitchRange').value = savedState.pitch;
+    document.getElementById('pitchVal').textContent = savedState.pitch.toFixed(2);
+    document.getElementById('pitchRange').oninput = (e) => {
+      savedState.pitch = parseFloat(e.target.value);
+      document.getElementById('pitchVal').textContent = savedState.pitch.toFixed(2);
+      persistState();
+    };
+
+    // Import CSV/TXT or Paste
+    document.getElementById('csvUploadInput').onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const target = document.getElementById('importTargetSheet').value;
+      const r = new FileReader();
+      r.onload = () => {
+        const lines = parseLines(r.result);
+        if (!lines.length) { showToast('कोई लाइन नहीं मिली'); return; }
+        sheetsData[target] = lines;
+        savedState.activeSheet = target;
+        savedState.activeChap = 0;
+        persistData(); persistState();
+        renderSidebar(); renderLines();
+        showToast(`✅ ${target} में ${lines.length} लाइनें लोड हुईं!`);
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    };
+
+    document.getElementById('savePastedBtn').onclick = () => {
+      const target = document.getElementById('importTargetSheet').value;
+      const lines = parseLines(document.getElementById('pasteLinesInput').value);
+      if (!lines.length) { showToast('पहले कुछ लाइनें पेस्ट करें'); return; }
+      sheetsData[target] = lines;
+      savedState.activeSheet = target;
+      savedState.activeChap = 0;
+      persistData(); persistState();
+      renderSidebar(); renderLines();
+      showToast(`✅ ${target} में ${lines.length} लाइनें सेव हुईं!`);
+    };
+
+    async function syncSheet(sheetId) {
+      const meta = SHEET_META.find(m => m.id === sheetId);
+      if (!meta) return;
+      showToast(`🔄 ${sheetId} सिंक हो रहा है...`);
+      try {
+        const res = await fetch(meta.sheetUrl);
+        if (!res.ok) throw new Error('Access blocked');
+        const txt = await res.text();
+        const lines = parseLines(txt);
+        if (lines.length) {
+          sheetsData[sheetId] = lines;
+          persistData();
+          renderSidebar();
+          if (savedState.activeSheet === sheetId) renderLines();
+          showToast(`✅ ${sheetId} से ${lines.length} लाइनें सिंक हुईं!`);
+        }
+      } catch {
+        showToast('Sheet प्राइवेट है — Settings से CSV अपलोड या पेस्ट करें');
+      }
+    }
+    document.getElementById('syncSheetTopBtn').onclick = () => syncSheet(savedState.activeSheet);
+    document.getElementById('syncCurrentBtn').onclick = () => syncSheet(document.getElementById('importTargetSheet').value);
+
+    // Backup Export / Import (includes state + ticks + highlights + sheetsData)
+    function downloadBackup() {
+      persistState(); persistHl();
+      const payload = { state: savedState, highlights: hlMap, sheetsData };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MCQ_1to4_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📥 पूरा बैकअप डाउनलोड हो गया!');
+    }
+    document.getElementById('saveBtn').onclick = () => { persistState(); persistHl(); showToast('✅ सब सेव हो गया!'); };
+    document.getElementById('exportBackupBtn').onclick = downloadBackup;
+    document.getElementById('modalExportBackupBtn').onclick = downloadBackup;
+
+    document.getElementById('uploadBackupInput').onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(String(r.result || '{}'));
+          if (data.state) savedState = Object.assign(savedState, data.state);
+          if (data.highlights) hlMap = data.highlights;
+          if (data.sheetsData) sheetsData = data.sheetsData;
+          persistState(); persistHl(); persistData();
+          sync2xUI(); syncRepUI(); renderSidebar(); renderLines();
+          showToast('✅ पूरा बैकअप (टिक + हाइलाइट) बहाल हो गया!');
+        } catch { showToast('बैकअप फ़ाइल पढ़ने में त्रुटि'); }
+        e.target.value = '';
+      };
+      r.readAsText(f);
+    };
+
+    sync2xUI();
+    syncRepUI();
+    renderSidebar();
+    renderLines();
+  </script>
+
+<style id="abhishek_mcq_hl_css">
+  .abhishek-hl-purple {
+    background: rgba(168, 85, 247, 0.28) !important;
+    border-bottom: 2px solid #7e22ce !important;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+  #abhishekHlModeBtn {
+    position: fixed;
+    bottom: 132px;
+    right: 10px;
+    z-index: 2147483647;
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid #7e22ce;
+    background: #ffffff;
+    color: #4c1d95;
+    font-size: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    cursor: pointer;
+  }
+  #abhishekHlModeBtn.active {
+    background: #7e22ce;
+    color: #ffffff;
+  }
+</style>
+<script>
+/* ABHISHEK_MCQ_PURPLE_HL_NO_CTX_V1 */
+(function() {
+  const HL_KEY = "mcq_oneliner_purple_hl_v1";
+  let hlMode = false;
+
+  function suppressNativeMenu(e) {
+    if (!hlMode) return;
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+
+  function getSaved() {
+    try { return JSON.parse(localStorage.getItem(HL_KEY) || "[]"); }
+    catch (e) { return []; }
+  }
+
+  function saveList(list) {
+    try { localStorage.setItem(HL_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function wrapRangePurple(range) {
+    if (!range || range.collapsed) return false;
+    const text = range.toString().trim();
+    if (!text) return false;
+
+    const container = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer
+      : range.commonAncestorContainer.parentElement;
+    if (!container) return false;
+
+    const existing = container.closest && container.closest(".abhishek-hl-purple");
+    if (existing) {
+      const p = existing.parentNode;
+      while (existing.firstChild) p.insertBefore(existing.firstChild, existing);
+      existing.remove();
+      p.normalize();
+      syncFromDom();
+      return true;
+    }
+
+    const mark = document.createElement("span");
+    mark.className = "abhishek-hl-purple";
+    mark.dataset.hlText = text.slice(0, 120);
+    try {
+      range.surroundContents(mark);
+    } catch (e) {
+      const frag = range.extractContents();
+      mark.appendChild(frag);
+      range.insertNode(mark);
+    }
+    syncFromDom();
+    return true;
+  }
+
+  function syncFromDom() {
+    const items = Array.from(document.querySelectorAll(".abhishek-hl-purple")).map((el, idx) => {
+      const card = el.closest("[data-id], [data-qid], .card, .q-card, .item, li, p, div");
+      const cid = (card && (card.dataset.id || card.dataset.qid || card.id)) || "";
+      return { idx, cid, text: (el.textContent || "").trim() };
+    });
+    saveList(items);
+  }
+
+  function restoreFromSaved() {
+    const items = getSaved();
+    if (!items.length) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const used = new Set();
+    items.forEach(item => {
+      if (!item.text || used.has(item.text)) return;
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!n.parentElement || n.parentElement.closest(".abhishek-hl-purple")) continue;
+        const idx = n.nodeValue.indexOf(item.text);
+        if (idx !== -1) {
+          const r = document.createRange();
+          r.setStart(n, idx);
+          r.setEnd(n, idx + item.text.length);
+          const span = document.createElement("span");
+          span.className = "abhishek-hl-purple";
+          r.surroundContents(span);
+          used.add(item.text);
+          break;
+        }
+      }
+    });
+  }
+
+  function applySelectionHighlight() {
+    if (!hlMode) return;
+    const sel = window.getSelection && window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    const range = sel.getRangeAt(0).cloneRange();
+    if (wrapRangePurple(range)) {
+      sel.removeAllRanges();
+    }
+  }
+
+  function mountBtn() {
+    if (document.getElementById("abhishekHlModeBtn")) return;
+    const btn = document.createElement("button");
+    btn.id = "abhishekHlModeBtn";
+    btn.type = "button";
+    btn.textContent = "✨";
+    btn.title = "Purple Highlight (No Copy Menu)";
+    btn.onclick = () => {
+      hlMode = !hlMode;
+      btn.classList.toggle("active", hlMode);
+      document.body.style.webkitTouchCallout = hlMode ? "none" : "";
+      document.body.style.webkitUserSelect = hlMode ? "text" : "";
+    };
+    document.body.appendChild(btn);
+  }
+
+  ["contextmenu", "copy", "cut", "selectstart"].forEach(ev => {
+    document.addEventListener(ev, (e) => {
+      if (!hlMode) return;
+      if (ev === "selectstart") return;
+      suppressNativeMenu(e);
+    }, true);
+  });
+
+  document.addEventListener("touchend", () => setTimeout(applySelectionHighlight, 60), true);
+  document.addEventListener("mouseup", () => setTimeout(applySelectionHighlight, 60), true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { mountBtn(); restoreFromSaved(); });
+  } else {
+    mountBtn();
+    restoreFromSaved();
+  }
+})();
+</script>
+
+</body>
+</html>
