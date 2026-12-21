@@ -1,4 +1,4 @@
-package com.abhishek.studyhub
+package com.abhishek.htmlhub
 
 import android.app.Activity
 import android.app.AlertDialog

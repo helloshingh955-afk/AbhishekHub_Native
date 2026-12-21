@@ -3,13 +3,13 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 android {
-    namespace = "com.abhishek.studyhub"
+    namespace = "com.abhishek.htmlhub"
     compileSdk = 34
     ndkVersion = "26.1.10909125"
 
     defaultConfig {
-        applicationId = "com.abhishek.studyhub"
-        minSdk = 23
+        applicationId = "com.abhishek.htmlhub"
+        minSdk = 24
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
@@ -28,6 +28,7 @@ android {
             version = "3.22.1"
         }
     }
+    packaging { jniLibs { useLegacyPackaging = true } }
     buildTypes {
         release { isMinifyEnabled = false }
     }
