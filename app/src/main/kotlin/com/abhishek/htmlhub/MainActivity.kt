@@ -269,7 +269,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         }
         File(filesDir, "extra_html").listFiles()?.forEach { f ->
             if (f.name.lowercase(Locale.ROOT).endsWith(".html")) {
-                addCard("★ ${f.name}", "file://${f.absolutePath}")
+                addCard("★ ${f.name}", "file://${f.absolutePath}", f)
             }
         }
         val row = LinearLayout(this).apply {
@@ -282,7 +282,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         listLayout.addView(row)
     }
 
-    private fun addCard(name: String, url: String) {
+    private fun addCard(name: String, url: String, removableFile: File? = null) {
         listLayout.addView(TextView(this).apply {
             text = name.removeSuffix(".html").replace("_", " ")
             setTextColor(Color.parseColor("#F1F5F9"))
@@ -297,6 +297,29 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { setMargins(0, 0, 0, dp(12)) }
             setOnClickListener { openDoc(name, url) }
+            setOnLongClickListener {
+                if (removableFile == null) {
+                    Toast.makeText(this@MainActivity, "Built-in file delete nahi ho sakti", Toast.LENGTH_SHORT).show()
+                } else {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Delete HTML?")
+                        .setMessage("${name.removeSuffix(".html")} ko app se hatana chahte hain?")
+                        .setPositiveButton("Delete") { _, _ ->
+                            val deleted = removableFile.delete()
+                            getSharedPreferences("hub_scroll", MODE_PRIVATE).edit().remove(name).apply()
+                            if (currentFile == name) currentFile = ""
+                            buildHome()
+                            Toast.makeText(
+                                this@MainActivity,
+                                if (deleted) "Deleted" else "Delete failed",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+                }
+                true
+            }
         })
     }
 
