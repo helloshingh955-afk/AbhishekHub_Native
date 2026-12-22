@@ -21,6 +21,39 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.4'
+      - name: Generate Android Launcher Icons
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - << 'PY'
+          import os
+          from PIL import Image, ImageDraw
+
+          src = Image.open("app_logo.png").convert("RGBA")
+          base = Image.new("RGBA", (1024, 1024), (255, 255, 255, 255))
+          fg = src.copy()
+          fg.thumbnail((820, 820), Image.Resampling.LANCZOS)
+          base.paste(fg, ((1024 - fg.width) // 2, (1024 - fg.height) // 2), fg)
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, sz in sizes.items():
+              out_dir = f"app/src/main/res/{folder}"
+              os.makedirs(out_dir, exist_ok=True)
+              icon = base.resize((sz, sz), Image.Resampling.LANCZOS)
+              icon.save(f"{out_dir}/ic_launcher.png")
+
+              mask = Image.new("L", (sz, sz), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, sz - 1, sz - 1), fill=255)
+              rnd = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+              rnd.paste(icon, (0, 0), mask)
+              rnd.save(f"{out_dir}/ic_launcher_round.png")
+          print("Launcher icons generated!")
+          PY
       - name: Build Debug APK (Kotlin + C++)
         run: gradle assembleDebug --stacktrace
       - name: Upload APK
